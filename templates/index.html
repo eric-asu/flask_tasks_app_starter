@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Task Manager{% endblock %}
+
+{% block content %}
+    <form method="POST" action="{{ url_for('add') }}" class="add-form">
+        <div class="field">
+            <input type="text" name="title" placeholder="New task" required>
+            <input type="text" name="description" placeholder="Description (optional)">
+        </div>
+        <button type="submit" class="btn btn-primary">Add Task</button>
+    </form>
+
+    {% if tasks %}
+        <ul class="tasks">
+            {% for task in tasks %}
+                <li class="task {% if task.completed %}task-done{% else %}task-todo{% endif %}">
+                    <span class="task-circle" aria-hidden="true"></span>
+                    <div class="task-body">
+                        <a class="task-title" href="{{ url_for('edit', task_id=task.id) }}">{{ task.title }}</a>
+                        {% if task.description %}
+                            <span class="task-desc">{{ task.description }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="task-actions">
+                        {% if not task.completed %}
+                            <form method="POST" action="{{ url_for('complete', task_id=task.id) }}">
+                                <button type="submit" class="btn btn-complete">Complete</button>
+                            </form>
+                        {% endif %}
+                        <form method="POST" action="{{ url_for('delete', task_id=task.id) }}"
+                              onsubmit="return confirm('Delete this task?');">
+                            <button type="submit" class="btn btn-delete">Delete</button>
+                        </form>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+        <p class="summary">{{ tasks|length }} tasks total, {{ done_count }} completed.</p>
+    {% else %}
+        <p class="empty">No tasks yet. Add one above.</p>
+    {% endif %}
+{% endblock %}
